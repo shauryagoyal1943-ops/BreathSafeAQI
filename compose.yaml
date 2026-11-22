@@ -1,0 +1,20 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+  sync:
+    build: .
+    command: ["python", "-m", "breathsee_aqi.sync_datagov", "--watch", "--interval-seconds", "3600"]
+    environment:
+      BREATHSEE_DATA_GOV_API_KEY: ${BREATHSEE_DATA_GOV_API_KEY:-}
+      BREATHSEE_DB_PATH: /data/breathsee.sqlite3
+    volumes:
+      - ./data:/data
+    depends_on:
+      - api
+    restart: unless-stopped
+

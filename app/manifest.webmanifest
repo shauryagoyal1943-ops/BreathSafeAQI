@@ -1,0 +1,2 @@
+{"name":"BreathSee Air Quality","short_name":"BreathSee","description":"Local air quality and Indian AQI","start_url":"./","scope":"./","display":"standalone","background_color":"#eff5ee","theme_color":"#eff5ee","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+

@@ -1,0 +1,87 @@
+name: Refresh BreathSee data and deploy app
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: breathsee-pages
+  cancel-in-progress: false
+
+jobs:
+  refresh-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v7
+
+      - name: Restore collected station history
+        uses: actions/cache@v5
+        with:
+          path: data/breathsee.sqlite3
+          key: breathsee-station-db-${{ github.run_id }}
+          restore-keys: breathsee-station-db-
+
+      - name: Select Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Select Node.js for Cloudflare Wrangler
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Sync the official CPCB resource
+        continue-on-error: true
+        env:
+          BREATHSEE_DATA_GOV_API_KEY: ${{ secrets.BREATHSEE_DATA_GOV_API_KEY }}
+        run: |
+          mkdir -p data
+          python -m breathsee_aqi.sync_datagov --db data/breathsee.sqlite3
+
+      - name: Export the mobile and web app
+        run: python -m breathsee_aqi.export_static --db data/breathsee.sqlite3 --output _site
+
+      - name: Create the Cloudflare Pages project if needed
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_PAGES_PROJECT" ]]; then
+            echo "Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets, plus the CLOUDFLARE_PAGES_PROJECT repository variable." >&2
+            exit 1
+          fi
+          npx --yes wrangler@4 pages project list --json > "$RUNNER_TEMP/pages-projects.json"
+          if ! node - "$CLOUDFLARE_PAGES_PROJECT" "$RUNNER_TEMP/pages-projects.json" <<'NODE'
+          const fs = require("node:fs");
+          const projectName = process.argv[2];
+          const payload = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
+          const projects = Array.isArray(payload) ? payload : (payload.result || []);
+          process.exit(projects.some((project) => project.name === projectName) ? 0 : 1);
+          NODE
+          then
+            npx --yes wrangler@4 pages project create "$CLOUDFLARE_PAGES_PROJECT" --production-branch main
+          fi
+
+      - name: Deploy the static app to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: >-
+          npx --yes wrangler@4 pages deploy _site
+          --project-name "$CLOUDFLARE_PAGES_PROJECT"
+          --branch main
+          --commit-hash "$GITHUB_SHA"
+          --commit-message "Refresh CPCB station data"
+

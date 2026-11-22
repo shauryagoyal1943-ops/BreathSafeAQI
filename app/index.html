@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eff5ee"><meta name="description" content="BreathSee local air quality and Indian AQI">
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
+  <title>BreathSee · Air quality</title>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./" aria-label="BreathSee home"><span class="brand-icon">B</span><span>breathsee</span></a><div class="top-actions"><span id="connection" class="connection"><i></i> Connecting</span><button id="install" class="icon-button" hidden aria-label="Install BreathSee">＋</button><button id="refresh" class="icon-button" aria-label="Refresh">↻</button></div></header>
+  <main>
+    <section class="intro"><div><div class="eyebrow">AIR QUALITY · INDIA</div><h1>Know the air<br>around you.</h1><p>See readings from the closest available CPCB monitor and when it last reported.</p></div><div class="sunmark" aria-hidden="true">☀</div></section>
+    <section class="location-row"><div class="location-copy"><span class="eyebrow">SELECTED CPCB STATION</span><strong id="place">Choose a nearby station</strong><span id="distance" class="distance">Your precise location stays on this device.</span></div><div class="location-actions"><button id="locate" class="text-button">◎ Use my location</button><button id="choose" class="text-button">Search stations <span>⌄</span></button></div></section>
+    <section id="station-picker" class="picker" hidden><label for="station-search">Search stations</label><input id="station-search" type="search" placeholder="City or station name"><div id="station-list" class="station-list"></div></section>
+    <section id="aqi-card" class="aqi-card">
+      <div class="card-head"><span class="eyebrow">INDIAN AQI</span><span id="freshness" class="freshness">—</span></div>
+      <div class="aqi-main"><div><div id="aqi" class="aqi-number">--</div><div id="category" class="category">Loading local data</div></div><div class="gauge" aria-hidden="true"><div class="gauge-inner"><span>INDEX</span><strong id="gauge-value">--</strong></div></div></div>
+      <p id="advice" class="advice">Connecting to your local BreathSee service.</p>
+      <div class="scale" aria-label="AQI scale"><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="scale-labels"><span>Good</span><span>Severe</span></div>
+      <div id="preview" class="preview" hidden>Preview values · sample data only</div>
+    </section>
+    <section class="section-heading"><div><div class="eyebrow">WHAT'S IN THE AIR</div><h2>Pollutant levels</h2></div><span id="updated" class="updated">—</span></section>
+    <section id="pollutants" class="pollutants"></section>
+    <section class="note"><span>ⓘ</span><p>BreathSee calculates Indian AQI from CPCB station readings. A station reading may differ from air in your exact neighborhood. It is informational and does not replace official advisories.</p></section>
+  </main>
+  <nav class="bottom-nav" aria-label="Main navigation"><button class="nav-item active" data-view="air"><span>◉</span>Air</button><button class="nav-item" data-view="stations"><span>⌖</span>Stations</button><button class="nav-item" data-view="trends"><span>⌁</span>Trends</button></nav>
+  <dialog id="info"><div class="dialog-head"><strong>About this reading</strong><button id="close-info" class="icon-button">×</button></div><p>Air quality is calculated from pollutant averages that meet CPCB data coverage rules. Some locations may not have enough recent readings for a valid AQI.</p><p>When you tap “Use my location,” your coordinates are compared with CPCB station coordinates on this device. BreathSee does not send your precise location to its server.</p><p>Source: CPCB real-time air quality data via data.gov.in. Refresh times depend on source availability.</p></dialog>
+  <script src="./app.js" type="module"></script>
+</body></html>
+
