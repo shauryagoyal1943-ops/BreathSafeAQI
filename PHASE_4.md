@@ -78,39 +78,33 @@ phone location requires HTTPS when hosted.
 
 ## Free web and phone launch with public source code
 
-The prepared $0 setup uses a **public GitHub repository**, GitHub Actions for
-the hourly CPCB sync, and Cloudflare Pages Direct Upload for the static PWA and
-JSON data. Static Pages requests are free, and Pages supports up to 20,000 site
-files on its Free plan. BreathSee exports about 1,163 files for the current
-station list. The workflow uploads prebuilt files with Wrangler instead of
-using Cloudflare's Git build service. ([Pages pricing and limits](https://developers.cloudflare.com/pages/functions/pricing/),
-[Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/),
-[Wrangler in CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/))
-
-GitHub-hosted standard runners are free for public repositories. This workflow
-uses an Ubuntu standard runner and has a two-minute safety timeout. ([Actions
-billing](https://docs.github.com/en/actions/concepts/billing-and-usage))
+The prepared $0 setup uses a **public GitHub repository**, GitHub Pages for the
+static PWA and JSON data, and GitHub Actions for the hourly CPCB sync and
+publish. GitHub Pages is available for public repositories on GitHub Free, and
+standard Actions runners are free for public repositories. BreathSee exports
+about 1,163 files for the current station list. ([Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site),
+[Actions runners](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job))
 
 1. Use the public repository [`shauryagoyal1943-ops/BreathSafeAQI`](https://github.com/shauryagoyal1943-ops/BreathSafeAQI)
    with the default branch named `main`. Keep `data/` and `.env` out of Git;
    the included `.gitignore` does this. The public repository exposes the
-   source code and sample inputs, but not the Cloudflare credentials.
-2. Create a Cloudflare account on its Free plan and choose a Pages project name
-   not already used by another Cloudflare account. The workflow creates the
-   project on its first run and uses Direct Upload through Wrangler.
-3. Create a Cloudflare API token limited to **Account → Cloudflare Pages → Edit**.
-   In the GitHub repository, add `CLOUDFLARE_API_TOKEN` and
-   `CLOUDFLARE_ACCOUNT_ID` under **Settings → Secrets and variables → Actions →
-   Secrets**. You can also add `BREATHSEE_DATA_GOV_API_KEY` there if you have
-   an OGD API key; otherwise the sync reads the published resource link. Add
-   `CLOUDFLARE_PAGES_PROJECT` with the project name under **Variables**. Never
-   paste a token or API key into source files or chat.
+   source code and sample inputs. Local database files and credentials are not
+   included.
+2. In the repository, open **Settings → Pages** and set **Build and deployment
+   → Source** to **GitHub Actions**. This is a one-time setting required before
+   the workflow can publish.
+3. If you have a personal data.gov.in API key, add it as the optional
+   `BREATHSEE_DATA_GOV_API_KEY` repository Actions secret. Otherwise the sync
+   reads the published resource link from the official catalog. No deployment
+   token or paid host account is needed.
 4. Run **Actions → Refresh BreathSee data and deploy app → Run workflow**. The
-   workflow also runs hourly at minute 23 and on pushes to `main`. It creates
-   the Pages project if it does not already exist, then deploys the static app.
-5. Open the `*.pages.dev` URL printed in the successful deployment log. On a
-   phone, tap **Use my location**; the browser asks permission, and coordinates
-   stay on the device.
+   workflow also runs hourly at minute 23 and on pushes to `main`. Its refresh
+   job stores CPCB history independently, so it keeps building coverage even
+   if the Pages setting has not been enabled yet.
+5. Open the GitHub Pages URL shown in the successful workflow run. It follows
+   the form `https://shauryagoyal1943-ops.github.io/BreathSafeAQI/`. On a phone,
+   tap **Use my location**; the browser asks permission, and coordinates stay
+   on the device.
 6. The hosted history starts empty. Each of at least three pollutants,
    including PM10 or PM2.5, needs its CPCB coverage before a complete AQI can
    appear. Until then BreathSee displays available measurements and withholds
@@ -125,13 +119,15 @@ The data.gov.in sync reads the public API link from the official catalog when
 no `BREATHSEE_DATA_GOV_API_KEY` secret is set. If a sync fails, the workflow
 still deploys the last cached observations so the site remains available and
 continues to label readings with their source timestamp and freshness state.
-No credential is committed to the repository.
+The sync/cache job is separate from the Pages deploy job, so a Pages setup
+problem does not stop a successful refresh from being saved. No credential is
+committed to the repository.
 
 ## Phase 4 boundaries
 
 - The client is a PWA, not a store-published native Android/iOS package.
-- A public GitHub repository and Cloudflare account/token still need to be
-  connected; no public deployment was made from this workspace.
+- GitHub Pages must be enabled for the repository once; no public deployment
+  has been completed yet.
 - The API is read-only and exposes public station measurements. Add edge
   request throttling before expecting broad public traffic; do not add write
   endpoints without access controls.
@@ -144,7 +140,7 @@ No credential is committed to the repository.
 - `app/` — mobile web experience, install manifest, icon and offline shell cache.
 - `breathsee_aqi/api.py` — same-origin JSON API and PWA server.
 - `Dockerfile`, `compose.yaml` — local container packaging and hourly sync.
-- `.github/workflows/refresh-site.yml` — hourly sync and Cloudflare Pages deploy.
+- `.github/workflows/refresh-site.yml` — hourly sync, tests and GitHub Pages deploy.
 - `breathsee_aqi/export_static.py` — precomputes the JSON API for static hosting.
 - `PHASE_3.md` — source, API contract, data handling and AQI eligibility notes.
 

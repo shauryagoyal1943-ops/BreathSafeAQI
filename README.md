@@ -25,7 +25,7 @@ Phase 3 adds a CPCB/data.gov.in snapshot sync, SQLite history and a JSON API.
 See [Phase 3 service notes](PHASE_3.md) for setup and endpoints.
 
 Phase 4 adds an installable, mobile-first app served locally by the Python
-service or published as a free static site. See [Phase 4 app notes](PHASE_4.md)
+service or published to GitHub Pages as a free static site. See [Phase 4 app notes](PHASE_4.md)
 for local run, install, container, and Cloudflare Pages publishing instructions.
 
 See [current launch status](LAUNCH_STATUS.md) for the verified live-feed
