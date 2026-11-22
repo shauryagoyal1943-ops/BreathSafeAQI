@@ -93,14 +93,17 @@ about 1,163 files for the current station list. ([Pages setup](https://docs.gith
 2. In the repository, open **Settings → Pages** and set **Build and deployment
    → Source** to **GitHub Actions**. This is a one-time setting required before
    the workflow can publish.
-3. If you have a personal data.gov.in API key, add it as the optional
-   `BREATHSEE_DATA_GOV_API_KEY` repository Actions secret. Otherwise the sync
-   reads the published resource link from the official catalog. No deployment
-   token or paid host account is needed.
+3. Add a data.gov.in API key as the repository Actions secret
+   `BREATHSEE_DATA_GOV_API_KEY` (**Settings → Secrets and variables → Actions**).
+   The sync also tries the public key link on the official catalog, but that
+   lookup failed in the first hosted run. Supplying your own key makes the
+   hourly collection reliable. Keep the key in the secret; do not commit it.
+   No paid host account is needed.
 4. Run **Actions → Refresh BreathSee data and deploy app → Run workflow**. The
    workflow also runs hourly at minute 23 and on pushes to `main`. Its refresh
-   job stores CPCB history independently, so it keeps building coverage even
-   if the Pages setting has not been enabled yet.
+   job stores CPCB history independently from deployment. It refuses to upload
+   an app with zero stations, so a missing feed cannot look like a successful
+   empty launch.
 5. Open the GitHub Pages URL shown in the successful workflow run. It follows
    the form `https://shauryagoyal1943-ops.github.io/BreathSafeAQI/`. On a phone,
    tap **Use my location**; the browser asks permission, and coordinates stay
@@ -115,19 +118,19 @@ about 1,163 files for the current station list. ([Pages setup](https://docs.gith
 The app checks the published station files every 15 minutes; the deployment
 updates hourly. GitHub may delay scheduled workflows under heavy load
 ([schedule reliability](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)).
-The data.gov.in sync reads the public API link from the official catalog when
-no `BREATHSEE_DATA_GOV_API_KEY` secret is set. If a sync fails, the workflow
-still deploys the last cached observations so the site remains available and
-continues to label readings with their source timestamp and freshness state.
-The sync/cache job is separate from the Pages deploy job, so a Pages setup
-problem does not stop a successful refresh from being saved. No credential is
-committed to the repository.
+The data.gov.in sync tries the public API link from the official catalog when
+no `BREATHSEE_DATA_GOV_API_KEY` secret is set. If a sync fails but a previously
+cached station history exists, the export can use those readings and labels
+their source timestamp and freshness state. If no station history exists, the
+workflow stops before publishing. The sync/cache job is separate from the Pages
+deploy job, so a Pages setup problem does not prevent successful history from
+being saved. No credential is committed to the repository.
 
 ## Phase 4 boundaries
 
 - The client is a PWA, not a store-published native Android/iOS package.
-- GitHub Pages must be enabled for the repository once; no public deployment
-  has been completed yet.
+- GitHub Pages must be enabled for the repository once. A public deployment has
+  not completed yet; see `LAUNCH_STATUS.md` for current blockers.
 - The API is read-only and exposes public station measurements. Add edge
   request throttling before expecting broad public traffic; do not add write
   endpoints without access controls.

@@ -62,13 +62,24 @@ jobs:
       - name: Export the mobile and web app
         run: |
           python -m breathsee_aqi.export_static --db data/breathsee.sqlite3 --output _site
-          touch _site/.nojekyll
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          station_file = Path("_site/api/v1/stations.json")
+          stations = json.loads(station_file.read_text(encoding="utf-8")).get("stations", [])
+          if not stations:
+              raise SystemExit(
+                  "Refusing to publish an empty app: the CPCB feed has no cached stations. "
+                  "Set BREATHSEE_DATA_GOV_API_KEY or restore working source access."
+              )
+          print(f"Verified {len(stations)} CPCB stations for export.")
+          PY
 
       - name: Upload the site artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
-          include-hidden-files: true
 
   deploy:
     needs: refresh

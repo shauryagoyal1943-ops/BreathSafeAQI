@@ -1,72 +1,69 @@
 # BreathSee launch status
 
-Updated 22 November 2026, 11:18 IST.
+Updated 22 November 2026, 18:24 IST.
 
-## Live data check
+## Current state
 
-The latest official data.gov.in/CPCB sync completed successfully at 11:02 IST.
-It fetched 3,871 source rows, stored 3,608 normalized observations, found 263
-rows without a pollutant average, and found no invalid rows. The local database
-contains 578 stations, all with coordinates, and five distinct observation
-times: 16:00 and 21:00 IST on 21 November, then 08:00, 09:00 and 10:00 IST on
-22 November. The newest readings are timestamped 10:00 IST (78 minutes old at
-the check). All 578 stations currently report `insufficient_data` for overall
-AQI; none has enough hourly coverage for a valid composite.
+The [public BreathSafeAQI repository](https://github.com/shauryagoyal1943-ops/BreathSafeAQI)
+contains the web/mobile PWA, Python API and AQI engine, tests, and setup guides.
+The public site is not live yet. No current CPCB observations have been
+collected in the hosted workflow database.
 
-BreathSee displays available pollutant measurements, labels delayed feed data,
-and withholds an unsupported overall AQI. This means an overall value such as
-**80 — Satisfactory** is not supported by the current station history. A fresh
-hosted history must collect enough hourly readings before calculating a
-CPCB-style AQI.
+The latest GitHub Actions run was [run 2](https://github.com/shauryagoyal1943-ops/BreathSafeAQI/actions/runs/44991420976)
+on 22 November. Its Python tests, browser checks, and static export commands
+completed, but the CPCB key lookup failed. Because the workflow did not yet
+reject an empty export, it uploaded an artifact containing zero stations. The
+Pages deployment then failed because the repository has not enabled Pages with
+the **GitHub Actions** source. The current workflow change adds a check that
+stops before upload if no stations are available.
 
-## Hosting path
+## Actions needed to launch
 
-The prepared $0 setup uses the public [BreathSafeAQI repository](https://github.com/shauryagoyal1943-ops/BreathSafeAQI),
-GitHub Pages for the static PWA and JSON data, and GitHub Actions for hourly
-sync, automated checks and publishing. The app source, sample inputs, tests
-and setup guides have been published. The local SQLite database and credentials
-are excluded from Git.
+1. In repository **Settings → Pages**, set **Build and deployment → Source**
+   to **GitHub Actions**.
+2. Create a data.gov.in API key and add it to repository **Settings → Secrets
+   and variables → Actions** as `BREATHSEE_DATA_GOV_API_KEY`. The workflow tried
+   to read the public API link from the official catalog, but that lookup failed
+   in run 2. The key must be stored as a GitHub secret, not committed in a file.
+3. Run **Actions → Refresh BreathSee data and deploy app → Run workflow**.
+   The site URL will be `https://shauryagoyal1943-ops.github.io/BreathSafeAQI/`
+   after a successful deployment.
 
-The GitHub Pages publishing source must be set to **GitHub Actions** once in
-the repository's **Settings → Pages** before a workflow can deploy. The new
-workflow is in this workspace and is ready to publish. It separates data
-refresh from deployment so successful hourly syncs keep building history even
-while Pages is not yet enabled. No public site is live yet. The first hosted
-database starts empty and must build coverage from hourly syncs.
+GitHub Pages and standard Actions runners are free for this public repository.
+The browser geolocation feature requires the hosted HTTPS URL; it works on
+desktop and mobile browsers. Users may also install the PWA from a compatible
+mobile browser.
 
-At least three eligible pollutants, including PM10 or PM2.5, need the required
-CPCB coverage before the composite appears. An empty deployment needs at least
-16 successful hourly observations in a 24-hour window for each eligible
-pollutant in the best case. Feed gaps and delayed scheduled runs can make the
-warm-up take longer. The app withholds the overall value while coverage is
-insufficient.
+## AQI data readiness
 
-The workflow stores cumulative station history in GitHub Actions cache rather
-than the public source repository. It does not prune old SQLite observations;
-cache size should be monitored.
+The last verified local feed sync was at 11:02 IST on 22 November. It fetched
+3,871 source rows, stored 3,608 normalized observations, found 263 rows with no
+pollutant average, and found no invalid rows. At the 11:18 IST local check,
+there were 578 stations with coordinates and five distinct hourly observation
+times. All stations correctly returned `insufficient_data` for overall AQI;
+the newest source timestamp was 10:00 IST. Those local observations are not
+being served by the public website.
 
-## Verification completed
+The hosted database currently has no station history because the latest hosted
+sync could not obtain an API key. After the secret is configured, the hourly
+workflow will begin collecting snapshots. CPCB requires at least 16 hours of
+valid data for each included pollutant and at least three eligible pollutants,
+including PM10 or PM2.5, before BreathSee reports an overall AQI. In the best
+case, the first composite takes at least 16 successful hourly collections;
+feed gaps or delayed runs can extend this. BreathSee withholds the overall AQI
+until those requirements are met.
 
-- Python suite: 33 tests passed.
-- Browser code syntax checks and nearest-station location checks passed.
-- Live sync at 11:02 IST: 3,871 rows fetched, 3,608 observations stored, 263
-  rows had no pollutant average, and zero normalized rows were invalid.
-- Current live database: 578 stations with coordinates; all 578 correctly
-  return `insufficient_data` for overall AQI. Newest source timestamp is
-  10:00 IST.
-- Static export smoke check: 578 station AQI files and 1,166 site files
-  including the GitHub Pages `.nojekyll` marker; all 578 overall AQIs were
-  withheld as `insufficient_data`, with zero unsupported numeric values.
-- Local API smoke check: `/healthz` reported 578 stations; a real station
-  returned `insufficient_data` and `aqi: null`.
-- The first GitHub Actions run used the old Cloudflare workflow: source sync
-  and static export succeeded, then deployment failed because Cloudflare
-  credentials were not configured. The current workspace replaces this path
-  with GitHub Pages and adds automated Python and browser checks.
-- The new Pages workflow has not yet run in GitHub, and no hosted deployment
-  has completed. Enable GitHub Pages in repository settings before its first
-  deploy.
+## Verification
 
-The `data/` folder is ignored by Git and was not uploaded. No deployment
-credential or data.gov.in API key is committed to the repository.
+- Local Python suite: 33 tests passed.
+- Browser JavaScript syntax and nearest-station location checks passed.
+- Local data sync and API checks passed at the timestamps above.
+- Local export contained 578 station files and withheld every unsupported
+  overall AQI; a real local station response returned `aqi: null` with
+  `insufficient_data`.
+- GitHub Actions run 2 passed the test and browser-check steps. It did not
+  fetch hosted data or deploy a public site.
+
+The local `data/` folder and credentials are excluded from Git. The workflow
+stores station history in GitHub Actions cache, not in the public source files.
 
