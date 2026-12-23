@@ -22,6 +22,7 @@ from .pipeline import _pollutant_key, normalize_concentration
 RESOURCE_ID = "3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69"
 API_URL = f"https://api.data.gov.in/resource/{RESOURCE_ID}"
 CATALOG_URL = "https://www.data.gov.in/resource/real-time-air-quality-index-various-locations"
+CATALOG_ALTERNATE_URL = "https://data.gov.in/resource/real-time-air-quality-index-various-locations"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
@@ -152,7 +153,7 @@ def fetch_records(
     return records
 
 
-def get_api_key() -> str:
+def get_api_key(*, diagnostics: list[str] | None = None) -> str:
     """Get an explicit key or extract OGD's published resource API link key.
 
     OGD renders the resource API URL, including its public access key, in the
@@ -162,13 +163,23 @@ def get_api_key() -> str:
     configured = os.environ.get("BREATHSEE_DATA_GOV_API_KEY", "").strip()
     if configured:
         return configured
-    try:
-        request = Request(CATALOG_URL, headers={"User-Agent": "BreathSee/1.0"})
-        with urlopen(request, timeout=20) as response:
-            page = response.read().decode("utf-8", "replace")
-        return extract_published_api_key(page)
-    except Exception:
-        return ""
+    for label, url in (("primary", CATALOG_URL), ("alternate", CATALOG_ALTERNATE_URL)):
+        try:
+            request = Request(url, headers={"User-Agent": "BreathSee/1.0"})
+            with urlopen(request, timeout=20) as response:
+                page = response.read().decode("utf-8", "replace")
+            key = extract_published_api_key(page)
+            if key:
+                return key
+            if diagnostics is not None:
+                diagnostics.append(f"{label}: resource link not found")
+        except HTTPError as exc:
+            if diagnostics is not None:
+                diagnostics.append(f"{label}: HTTP {exc.code}")
+        except (OSError, URLError, ValueError) as exc:
+            if diagnostics is not None:
+                diagnostics.append(f"{label}: {type(exc).__name__}")
+    return ""
 
 
 def extract_published_api_key(page: str) -> str:

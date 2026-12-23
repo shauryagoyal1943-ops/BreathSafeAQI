@@ -79,9 +79,12 @@ def main() -> int:
     parser.add_argument("--watch", action="store_true", help="Repeat the sync until stopped")
     parser.add_argument("--interval-seconds", type=int, default=3600, help="Delay between watch syncs (default: 3600)")
     args = parser.parse_args()
-    api_key = get_api_key()
+    diagnostics = []
+    api_key = get_api_key(diagnostics=diagnostics)
     if not api_key:
         print("Could not resolve the official data.gov.in resource API link. Set BREATHSEE_DATA_GOV_API_KEY or try again later.", file=sys.stderr)
+        for message in diagnostics:
+            print(f"Catalog lookup {message}.", file=sys.stderr)
         return 2
     if args.interval_seconds < 60:
         print("--interval-seconds must be at least 60.", file=sys.stderr)
