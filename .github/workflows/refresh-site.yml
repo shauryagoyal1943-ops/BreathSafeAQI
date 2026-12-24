@@ -2,7 +2,9 @@ name: Refresh BreathSee data and deploy app
 
 on:
   schedule:
-    - cron: "23,53 * * * *"
+    # Retry opportunities every 15 minutes reduce missed refreshes on a busy runner.
+    # GitHub scheduled workflows can still be delayed or skipped.
+    - cron: "*/15 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -52,12 +54,30 @@ jobs:
           node tests/test_location.mjs
 
       - name: Sync the official CPCB resource
-        continue-on-error: true
         env:
           BREATHSEE_DATA_GOV_API_KEY: ${{ secrets.BREATHSEE_DATA_GOV_API_KEY }}
         run: |
           mkdir -p data
           python -m breathsee_aqi.sync_datagov --db data/breathsee.sqlite3
+
+      - name: Verify that the provider data is recent
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from datetime import datetime, timedelta, timezone
+
+          connection = sqlite3.connect("data/breathsee.sqlite3")
+          row = connection.execute("SELECT MAX(observed_at), COUNT(*) FROM observations").fetchone()
+          connection.close()
+          latest, count = row
+          if not latest or count == 0:
+              raise SystemExit("CPCB sync returned no usable observations; refusing to publish.")
+          observed = datetime.fromisoformat(latest.replace("Z", "+00:00"))
+          age = datetime.now(timezone.utc) - observed.astimezone(timezone.utc)
+          print(f"Newest CPCB observation: {latest} ({age.total_seconds() / 60:.0f} minutes old)")
+          if age > timedelta(hours=2):
+              raise SystemExit("CPCB data is over two hours old; refusing to publish stale data.")
+          PY
 
       - name: Export the mobile and web app
         run: |
@@ -100,4 +120,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
