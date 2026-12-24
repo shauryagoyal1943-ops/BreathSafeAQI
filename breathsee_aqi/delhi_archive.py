@@ -43,7 +43,7 @@ def capture(store, now=None):
                         p+"_subindex": calc["sub_indices"].get(p)})
         rows.append((hour, station["station_id"], json.dumps(row, ensure_ascii=False)))
     with store._db() as db:
-        db.executemany("INSERT OR IGNORE INTO delhi_snapshots VALUES (?, ?, ?)", rows)
+        db.executemany("INSERT INTO delhi_snapshots VALUES (?, ?, ?) ON CONFLICT(hour, station_id) DO UPDATE SET payload=excluded.payload", rows)
     return len(rows)
 
 
