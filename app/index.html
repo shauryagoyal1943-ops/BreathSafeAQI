@@ -13,7 +13,7 @@
     <section class="location-row"><div class="location-copy"><span class="eyebrow">SELECTED CPCB STATION</span><strong id="place">Choose a nearby station</strong><span id="distance" class="distance">Your precise location stays on this device.</span></div><div class="location-actions"><button id="locate" class="text-button">◎ Use my location</button><button id="choose" class="text-button">Search stations <span>⌄</span></button></div></section>
     <section id="station-picker" class="picker" hidden><label for="station-search">Search stations</label><input id="station-search" type="search" placeholder="City or station name"><div id="station-list" class="station-list"></div></section>
     <section id="aqi-card" class="aqi-card">
-      <div class="card-head"><span class="eyebrow">INDIAN AQI</span><span id="freshness" class="freshness">—</span></div>
+      <div class="card-head"><span class="eyebrow">BREATHSEE AQI ESTIMATE</span><span id="freshness" class="freshness">—</span></div>
       <div class="aqi-main"><div><div id="aqi" class="aqi-number">--</div><div id="category" class="category">Loading local data</div></div><div class="gauge" aria-hidden="true"><div class="gauge-inner"><span>INDEX</span><strong id="gauge-value">--</strong></div></div></div>
       <p id="advice" class="advice">Connecting to your local BreathSee service.</p>
       <div class="scale" aria-label="AQI scale"><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="scale-labels"><span>Good</span><span>Severe</span></div>
@@ -22,7 +22,7 @@
     <section class="section-heading"><div><div class="eyebrow">WHAT'S IN THE AIR</div><h2>Pollutant levels</h2></div><span id="updated" class="updated">—</span></section>
     <section id="pollutants" class="pollutants"></section>
     <section class="note"><p><a href="./delhi-records/">Download hourly Delhi station records (CSV)</a></p></section>
-    <section class="note"><span>ⓘ</span><p>BreathSee calculates Indian AQI from CPCB station readings. A station reading may differ from air in your exact neighborhood. It is informational and does not replace official advisories.</p></section>
+    <section class="note"><span>ⓘ</span><p>BreathSee estimates Indian AQI from CPCB pollutant readings. This is not the CPCB-published SAMEER value and may differ. For the official station AQI, check the <a href="https://airquality.cpcb.gov.in/ccr/all-india-aqi-portal" target="_blank" rel="noopener noreferrer">CPCB All India AQI Dashboard</a> and compare the station and update time.</p></section>
   </main>
   <nav class="bottom-nav" aria-label="Main navigation"><button class="nav-item active" data-view="air"><span>◉</span>Air</button><button class="nav-item" data-view="stations"><span>⌖</span>Stations</button><button class="nav-item" data-view="trends"><span>⌁</span>Trends</button></nav>
   <dialog id="info"><div class="dialog-head"><strong>About this reading</strong><button id="close-info" class="icon-button">×</button></div><p>Air quality is calculated from pollutant averages that meet CPCB data coverage rules. Some locations may not have enough recent readings for a valid AQI.</p><p>When you tap “Use my location,” your coordinates are compared with CPCB station coordinates on this device. BreathSee does not send your precise location to its server.</p><p>Source: CPCB real-time air quality data via data.gov.in. Refresh times depend on source availability.</p></dialog>
