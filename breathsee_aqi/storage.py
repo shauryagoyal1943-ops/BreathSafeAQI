@@ -160,27 +160,36 @@ class AQIStore:
                 }
         for pollutant, definition in POLLUTANTS.items():
             pollutant_rows = [(row, observed) for row, observed in recent if row["pollutant"] == pollutant]
-            hourly = {observed.replace(minute=0, second=0, microsecond=0) for _, observed in pollutant_rows}
-            valid_hours[pollutant] = len(hourly)
+            hourly_samples: dict[datetime, list[float]] = {}
+            for row, observed in pollutant_rows:
+                hour = observed.replace(minute=0, second=0, microsecond=0)
+                hourly_samples.setdefault(hour, []).append(float(row["value"]))
+            hourly_averages = {
+                hour: sum(values) / len(values)
+                for hour, values in hourly_samples.items()
+            }
+            valid_hours[pollutant] = len(hourly_averages)
+
             if definition.averaging_hours == 24:
-                selected = pollutant_rows
-                eligible = len(hourly) >= 16
-                expected = 24
+                selected_hours = hourly_averages
+                eligible = len(hourly_averages) >= 16
             else:
                 start_8h = as_of - timedelta(hours=8)
-                selected = [(row, observed) for row, observed in pollutant_rows if start_8h < observed <= as_of]
-                bins_8h = {observed.replace(minute=0, second=0, microsecond=0) for _, observed in selected}
-                eligible = len(hourly) >= 16 and len(bins_8h) == 8
-                expected = 8
+                selected_hours = {
+                    hour: value for hour, value in hourly_averages.items()
+                    if start_8h < hour <= as_of
+                }
+                eligible = len(hourly_averages) >= 16 and len(selected_hours) == 8
+
             coverage[pollutant] = {
-                "valid_hourly_readings": len(selected),
+                "valid_hourly_readings": len(selected_hours),
                 "required_hourly_readings": 16 if definition.averaging_hours == 24 else 8,
-                "covered_hours_24h": len(hourly),
+                "covered_hours_24h": len(hourly_averages),
                 "eligible": eligible,
                 "last_update": _iso(max((observed for _, observed in pollutant_rows), default=None)),
             }
-            if eligible and selected:
-                averages[pollutant] = sum(row["value"] for row, _ in selected) / len(selected)
+            if eligible and selected_hours:
+                averages[pollutant] = sum(selected_hours.values()) / len(selected_hours)
 
         calculation = calculate_aqi(averages, valid_hours=valid_hours)
         latest = max((observed for _, observed in recent), default=None)
