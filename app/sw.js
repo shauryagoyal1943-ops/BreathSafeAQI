@@ -1,4 +1,4 @@
-const CACHE = "breathsee-shell-v9";
+const CACHE = "breathsee-shell-v10";
 const BASE = new URL("./", self.registration.scope);
 const ASSETS = ["", "index.html", "styles.css", "app.js", "location.mjs", "manifest.webmanifest", "icon.svg"]
   .map((path) => new URL(path, BASE).toString());
@@ -17,6 +17,16 @@ self.addEventListener("activate", (event) => event.waitUntil(
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin || url.pathname.startsWith(API_PREFIX)) return;
+
+  if (event.request.mode === "navigate") {
+    event.respondWith(fetch(event.request).then((response) => {
+      const copy = response.clone();
+      caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+      return response;
+    }).catch(() => caches.match(new URL("", BASE).toString())));
+    return;
+  }
+
   event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)
     .then((response) => {
       const copy = response.clone();
