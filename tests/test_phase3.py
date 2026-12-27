@@ -46,8 +46,8 @@ class Phase3Tests(unittest.TestCase):
         row = normalize_record(self.source_row("PM10", "0.05", "mg/m3"))
         self.assertTrue(row["station_id"].startswith("cpcb-"))
         self.assertEqual(row["pollutant"], "pm10")
-        self.assertEqual(row["unit"], "µg/m³")
-        self.assertAlmostEqual(row["value"], 50)
+        self.assertEqual(row["unit"], "AQI points")
+        self.assertAlmostEqual(row["value"], 0.05)
 
     def test_normalize_current_catalog_field_names(self):
         source = {
@@ -60,7 +60,8 @@ class Phase3Tests(unittest.TestCase):
         self.assertEqual(row["value"], 31)
         self.assertEqual(row["minimum"], 25)
         self.assertEqual(row["maximum"], 42)
-        self.assertTrue(row["unit_assumed"])
+        self.assertFalse(row["unit_assumed"])
+        self.assertEqual(row["unit"], "AQI points")
 
     def test_extracts_key_from_catalog_api_url_without_logging_it(self):
         page = 'field_datafile_url:"https:\\u002F\\u002Fapi.data.gov.in\\u002Fresource\\u002Fid?api-key=public-test&amp;offset=0"'
@@ -128,7 +129,7 @@ class Phase3Tests(unittest.TestCase):
         status, payload = route_get(f"/api/v1/stations/{normalized['station_id']}/history", {"limit": ["big"]}, self.store)
         self.assertEqual(status, 400)
 
-    def test_latest_concentrations_are_available_before_aqi_coverage(self):
+    def test_latest_reported_subindex_is_available_before_overall_aqi(self):
         current_time = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=5, minutes=30)))
         timestamp = current_time.strftime("%d-%m-%Y %H:%M:%S")
         row = normalize_record(self.source_row("PM2.5", value=31, time=timestamp))
@@ -137,7 +138,9 @@ class Phase3Tests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIsNone(payload["aqi"]["aqi"])
         self.assertEqual(payload["latest_observations"]["pm2_5"]["value"], 31)
-        self.assertEqual(payload["coverage"]["pm2_5"]["covered_hours_24h"], 1)
+        self.assertTrue(payload["coverage"]["pm2_5"]["reported"])
+        self.assertTrue(payload["coverage"]["pm2_5"]["eligible"])
+        self.assertEqual(payload["latest_observations"]["pm2_5"]["unit"], "AQI points")
 
 
 if __name__ == "__main__":
