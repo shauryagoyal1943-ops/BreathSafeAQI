@@ -79,10 +79,10 @@ function showPollutants(data) {
     status.className = "pollutant-status";
     const hours = data.coverage?.[key]?.covered_hours_24h;
     status.textContent = indices[key] != null
-      ? "Used in CPCB AQI calculation"
+      ? "CPCB-reported pollutant sub-index"
       : showingAverages
         ? "Reported average"
-        : `${hours ?? 0} valid hours in last 24h · AQI window not ready`;
+        : "CPCB did not report a recent sub-index";
     card.append(top, value, status);
     container.append(card);
   }
@@ -116,7 +116,7 @@ function paintAqi(data) {
     ? "AQI is calculated from eligible pollutant averages."
     : subIndexCount > 0
       ? "Pollutant sub-indices are available, but the overall Indian AQI needs at least three eligible pollutants, including PM₁₀ or PM₂.₅."
-      : "Collecting recent readings. CPCB AQI needs at least 16 hourly readings for eligible pollutants before an index can be calculated.");
+      : "Waiting for three current CPCB pollutant sub-indices, including PM₁₀ or PM₂.₅.");
   $("freshness").textContent = data.stale ? "CPCB data may be delayed" : "CPCB data recent";
   $("updated").textContent = data.last_update
     ? `Station updated ${new Date(data.last_update).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`
