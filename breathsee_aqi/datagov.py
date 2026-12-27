@@ -15,8 +15,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 import time
 
-from .calculator import POLLUTANTS
-from .pipeline import _pollutant_key, normalize_concentration
+from .pipeline import _pollutant_key
 
 
 RESOURCE_ID = "3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69"
