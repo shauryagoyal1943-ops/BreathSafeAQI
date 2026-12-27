@@ -9,7 +9,7 @@ from pathlib import Path
 import sqlite3
 from typing import Iterable
 
-from .calculator import POLLUTANTS, calculate_aqi
+from .calculator import POLLUTANTS, calculate_aqi_from_subindices
 
 
 def _utc(value: str | datetime) -> datetime:
@@ -145,7 +145,6 @@ class AQIStore:
                 parsed.append((dict(row), observed))
         recent = parsed
         averages: dict[str, float] = {}
-        valid_hours: dict[str, int] = {}
         coverage: dict[str, dict] = {}
         latest_observations: dict[str, dict] = {}
         for row, observed in recent:
@@ -154,44 +153,23 @@ class AQIStore:
             if previous is None or observed > previous["_observed"]:
                 latest_observations[pollutant] = {
                     "value": row["value"],
-                    "unit": row["unit"],
+                    "unit": "AQI points",
                     "observed_at": _iso(observed),
                     "_observed": observed,
                 }
-        for pollutant, definition in POLLUTANTS.items():
-            pollutant_rows = [(row, observed) for row, observed in recent if row["pollutant"] == pollutant]
-            hourly_samples: dict[datetime, list[float]] = {}
-            for row, observed in pollutant_rows:
-                hour = observed.replace(minute=0, second=0, microsecond=0)
-                hourly_samples.setdefault(hour, []).append(float(row["value"]))
-            hourly_averages = {
-                hour: sum(values) / len(values)
-                for hour, values in hourly_samples.items()
-            }
-            valid_hours[pollutant] = len(hourly_averages)
 
-            if definition.averaging_hours == 24:
-                selected_hours = hourly_averages
-                eligible = len(hourly_averages) >= 16
-            else:
-                start_8h = as_of - timedelta(hours=8)
-                selected_hours = {
-                    hour: value for hour, value in hourly_averages.items()
-                    if start_8h < hour <= as_of
-                }
-                eligible = len(hourly_averages) >= 16 and len(selected_hours) == 8
-
+        for pollutant in POLLUTANTS:
+            latest = latest_observations.get(pollutant)
+            fresh = latest is not None and timedelta(0) <= as_of - latest["_observed"] <= timedelta(hours=1)
             coverage[pollutant] = {
-                "valid_hourly_readings": len(selected_hours),
-                "required_hourly_readings": 16 if definition.averaging_hours == 24 else 8,
-                "covered_hours_24h": len(hourly_averages),
-                "eligible": eligible,
-                "last_update": _iso(max((observed for _, observed in pollutant_rows), default=None)),
+                "reported": latest is not None,
+                "eligible": fresh,
+                "last_update": latest["observed_at"] if latest else None,
             }
-            if eligible and selected_hours:
-                averages[pollutant] = sum(selected_hours.values()) / len(selected_hours)
+            if fresh:
+                averages[pollutant] = float(latest["value"])
 
-        calculation = calculate_aqi(averages, valid_hours=valid_hours)
+        calculation = calculate_aqi_from_subindices(averages)
         latest = max((observed for _, observed in recent), default=None)
         return {
             "station": dict(station),
@@ -199,8 +177,8 @@ class AQIStore:
             "last_update": _iso(latest),
             "stale": latest is None or as_of - latest > timedelta(hours=1),
             "averages": {
-                key: {"value": round(value, 6), "unit": POLLUTANTS[key].unit,
-                      "averaging_hours": POLLUTANTS[key].averaging_hours}
+                key: {"value": round(value, 6), "unit": "AQI points",
+                      "value_type": "CPCB-reported pollutant sub-index"}
                 for key, value in averages.items()
             },
             "latest_observations": {
