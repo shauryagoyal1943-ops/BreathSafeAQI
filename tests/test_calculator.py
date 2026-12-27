@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from breathsee_aqi import AQIDataError, calculate_aqi, calculate_sub_index, category_for_aqi
+from breathsee_aqi import AQIDataError, calculate_aqi, calculate_aqi_from_subindices, calculate_sub_index, category_for_aqi
 
 
 class SubIndexTests(unittest.TestCase):
@@ -68,6 +68,17 @@ class AggregateTests(unittest.TestCase):
         self.assertIsNone(result.aqi)
         self.assertNotIn("pm10", result.sub_indices)
         self.assertNotIn("pm10", result.eligible_pollutants)
+
+    def test_reported_subindices_are_aggregated_without_reconversion(self):
+        result = calculate_aqi_from_subindices({"pm2_5": 337, "pm10": 202, "no2": 24, "co": 152})
+        self.assertEqual(result.aqi, 337)
+        self.assertEqual(result.category, "Very Poor")
+        self.assertEqual(result.sub_indices["pm2_5"], 337)
+
+    def test_reported_subindices_require_three_and_particulate(self):
+        self.assertIsNone(calculate_aqi_from_subindices({"pm2_5": 337, "no2": 24}).aqi)
+        self.assertIsNone(calculate_aqi_from_subindices({"no2": 24, "so2": 52, "co": 152}).aqi)
+        self.assertIn("pm2_5", calculate_aqi_from_subindices({"pm2_5": 501, "pm10": 202, "no2": 24}).invalid)
 
     def test_category_edges(self):
         self.assertEqual([category_for_aqi(v) for v in (0, 50, 51, 100, 101, 200, 201, 300, 301, 400, 401, 500)],
