@@ -63,10 +63,14 @@ def normalize_record(record: dict) -> dict:
     if not math.isfinite(average) or average < 0:
         raise ValueError("pollutant_avg must be finite and non-negative")
 
-    expected_unit = POLLUTANTS[pollutant].unit
+    # CPCB's live AQI feed publishes pollutant sub-indices in these
+    # pollutant_avg fields, not raw concentrations. Keep the reported index
+    # unchanged; applying concentration breakpoints again double-converts it.
+    if average > 500:
+        raise ValueError("reported pollutant sub-index must be between 0 and 500")
     source_unit = str(record.get("pollutant_unit") or "").strip()
-    unit_assumed = not source_unit
-    value, unit = normalize_concentration(pollutant, average, source_unit or expected_unit)
+    unit_assumed = False
+    value, unit = average, "AQI points"
     station_key = "\x1f".join((state.casefold(), city.casefold(), station.casefold()))
     station_id = "cpcb-" + hashlib.sha256(station_key.encode("utf-8")).hexdigest()[:16]
 
