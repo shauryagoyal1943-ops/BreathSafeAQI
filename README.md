@@ -32,8 +32,8 @@ See [current launch status](LAUNCH_STATUS.md) for the verified live-feed
 coverage and deployment prerequisites.
 
 The bundled `clean_day.json` is a fixed calculation example, not a live
-station reading. The mobile app never uses this sample; it shows no overall
-AQI when current CPCB data is missing or does not meet the coverage rules.
+station reading. The mobile app never uses this sample; it shows no overall AQI when current
+CPCB pollutant sub-indices are missing or stale.
 
 Expected output for that sample input:
 
@@ -100,6 +100,24 @@ sub-index. Sub-indices can still be shown when the overall AQI is unavailable.
 one-hour monitoring is for mathematical calculation only. Normal O3 input is
 the 8-hour average; this implementation retains the published numeric anchor
 and flags the averaging-period limitation for callers to account for.
+
+## Live CPCB feed interpretation
+
+The live data.gov.in resource is titled “Real time Air Quality Index from
+various locations” and publishes one row per station and pollutant with
+`pollutant_min`, `pollutant_max`, and `pollutant_avg`. For BreathSee's live
+integration, these are treated as CPCB-reported pollutant sub-indices, not raw
+concentrations. Applying the breakpoint table to them again would convert an
+already-calculated index twice.
+
+This interpretation was checked against CPCB's official All India AQI
+Dashboard for Anand Vihar, Delhi, on 27 December 2026 at 8:00 PM IST: the
+data.gov.in PM2.5 `pollutant_avg` was 337, and the CPCB dashboard showed a
+station AQI of 337 with PM2.5 as the prominent pollutant shortly after that
+time. BreathSee now uses the highest fresh reported pollutant sub-index
+directly. The independent Phase 1 calculator and Phase 2 CSV pipeline continue
+to accept concentrations and calculate sub-indices from the CPCB breakpoint
+table.
 
 ## Calculation and data handling choices
 
