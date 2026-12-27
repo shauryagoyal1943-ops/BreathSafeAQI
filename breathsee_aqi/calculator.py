@@ -124,6 +124,61 @@ def category_for_aqi(aqi: int) -> str:
     return "Severe"
 
 
+
+def calculate_aqi_from_subindices(
+    reported: Mapping[str, Real | None],
+) -> AQICalculation:
+    """Aggregate CPCB-reported pollutant sub-indices without recalculating them.
+
+    The CPCB/data.gov.in live feed's pollutant values are already CPCB
+    sub-indices. Each valid fresh value is therefore checked against the
+    0–500 index range, and the highest is returned directly.
+    """
+    unknown = set(reported) - set(POLLUTANTS)
+    invalid: dict[str, str] = {key: "Unknown pollutant key" for key in sorted(unknown)}
+    sub_indices: dict[str, int] = {}
+    eligible: list[str] = []
+    missing: list[str] = []
+
+    for key in POLLUTANTS:
+        if key not in reported or reported[key] is None:
+            missing.append(key)
+            continue
+        value = reported[key]
+        if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(float(value)):
+            invalid[key] = "Reported sub-index must be a finite number from 0 through 500"
+            continue
+        value = float(value)
+        if not 0 <= value <= 500:
+            invalid[key] = "Reported sub-index must be from 0 through 500"
+            continue
+        sub_indices[key] = math.floor(value + 1e-12)
+        eligible.append(key)
+
+    has_particulate = any(key in eligible for key in ("pm10", "pm2_5"))
+    if len(eligible) >= _MIN_POLLUTANTS and has_particulate:
+        aqi = max(sub_indices[key] for key in eligible)
+        return AQICalculation(
+            aqi=aqi,
+            category=category_for_aqi(aqi),
+            sub_indices=sub_indices,
+            invalid=invalid,
+            missing=tuple(missing),
+            eligible_pollutants=tuple(eligible),
+            status="calculated",
+        )
+
+    return AQICalculation(
+        aqi=None,
+        category=None,
+        sub_indices=sub_indices,
+        invalid=invalid,
+        missing=tuple(missing),
+        eligible_pollutants=tuple(eligible),
+        status="insufficient_data",
+    )
+
+
 def calculate_aqi(
     concentrations: Mapping[str, Real | None],
     *,
