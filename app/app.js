@@ -34,16 +34,18 @@ function nameFor(station) {
   const state = String(station.state || "").trim();
   let label = String(station.station || "").trim();
   if (city) {
-    const escapedCity = city.replace(/[.*+?^${}()|[\]\\]/g, "\\function nameFor(station) {
-  return [station.station, station.city, station.state].filter(Boolean).join(" · ");
-}");
-    label = label.replace(new RegExp("[,\\s]+" + escapedCity + "(?=\\s*(?:[-–—]|$))", "i"), "").trim();
+    const cityIndex = label.toLocaleLowerCase().lastIndexOf(city.toLocaleLowerCase());
+    if (cityIndex >= 0) {
+      const afterCity = label.slice(cityIndex + city.length);
+      if (/^\s*(?:[-–—]|$)/.test(afterCity)) {
+        label = label.slice(0, cityIndex).replace(/[,\s]+$/, "") + afterCity;
+      }
+    }
   }
-  label = label.replace(/\\s*[-–—]\\s*(?:CPCB|DPCC|IITM)\\s*$/i, "").trim();
+  label = label.replace(/\s*[-–—]\s*(?:CPCB|DPCC|IITM)\s*$/i, "").trim();
   const places = [...new Map([city, state].filter(Boolean).map((place) => [place.toLocaleLowerCase(), place])).values()];
   return [label, ...places].filter(Boolean).join(" · ");
 }
-
 function formatDistance(km) {
   return km < 1 ? `${Math.round(km * 1000)} m away` : `${km.toFixed(km < 10 ? 1 : 0)} km away`;
 }
