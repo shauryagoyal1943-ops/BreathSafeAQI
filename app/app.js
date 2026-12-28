@@ -296,6 +296,7 @@ document.querySelectorAll(".nav-item").forEach((button) => button.addEventListen
   } else {
     await load();
   }
+  window.breathseeSetPanel?.(button.dataset.view);
 }));
 $("aqi-card").addEventListener("click", (event) => {
   if (!event.target.closest("button")) $("info").showModal();
