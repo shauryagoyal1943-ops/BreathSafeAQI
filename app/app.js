@@ -32,19 +32,14 @@ function apiURL(path) {
 function nameFor(station) {
   const city = String(station.city || "").trim();
   const state = String(station.state || "").trim();
-  let label = String(station.station || "").trim();
-  if (city) {
-    const cityIndex = label.toLocaleLowerCase().lastIndexOf(city.toLocaleLowerCase());
-    if (cityIndex >= 0) {
-      const afterCity = label.slice(cityIndex + city.length);
-      if (/^\s*(?:[-–—]|$)/.test(afterCity)) {
-        label = label.slice(0, cityIndex).replace(/[,\s]+$/, "") + afterCity;
-      }
-    }
-  }
-  label = label.replace(/\s*[-–—]\s*(?:CPCB|DPCC|IITM)\s*$/i, "").trim();
+  const raw = String(station.station || "").trim();
+  const provider = raw.match(/(?:[-–—]\s*)(CPCB|DPCC|IITM)\s*$/i)?.[1]?.toUpperCase() || "CPCB";
+  let label = raw.replace(/\s*[-–—]\s*(?:CPCB|DPCC|IITM)\s*$/i, "").trim();
   const places = [...new Map([city, state].filter(Boolean).map((place) => [place.toLocaleLowerCase(), place])).values()];
-  return [label, ...places].filter(Boolean).join(" · ");
+  for (const place of places) {
+    if (place && !label.toLocaleLowerCase().includes(place.toLocaleLowerCase())) label += (label ? ", " : "") + place;
+  }
+  return label ? label + " (" + provider + ")" : provider + " station";
 }
 function formatDistance(km) {
   return km < 1 ? `${Math.round(km * 1000)} m away` : `${km.toFixed(km < 10 ? 1 : 0)} km away`;
@@ -65,6 +60,11 @@ function showNoReading(message, detail) {
   $("aqi-card").querySelector(".gauge").style.background = "conic-gradient(#91a59a 0 4%,#496c58 4%)";
 }
 
+function timeLabel(value) {
+  if (!value) return "time unavailable";
+  return new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
 function showPollutants(data) {
   const averages = data.averages || {};
   const latest = data.latest_observations || {};
@@ -76,28 +76,35 @@ function showPollutants(data) {
   for (const [key, reading] of Object.entries(readings)) {
     const card = document.createElement("article");
     card.className = "pollutant";
+    card.dataset.pollutant = key;
+    const hasIndex = indices[key] != null || /AQI points/i.test(reading.unit || "");
+    const stale = Boolean(data.stale) || !showingAverages;
+    if (stale) card.classList.add("is-stale");
     const top = document.createElement("div");
     top.className = "pollutant-top";
     const pollutant = document.createElement("span");
     pollutant.textContent = POLLUTANTS[key]?.[0] || key.toUpperCase();
     const subIndex = document.createElement("span");
-    subIndex.textContent = indices[key] == null ? "SUB-INDEX —" : `SUB-INDEX ${indices[key]}`;
+    subIndex.textContent = indices[key] == null ? (hasIndex ? "SUB-INDEX" : "AVERAGE") : `SUB-INDEX ${indices[key]}`;
     top.append(pollutant, subIndex);
     const value = document.createElement("div");
     value.className = "pollutant-value";
-    value.textContent = `${Number(reading.value).toFixed(key === "co" ? 2 : 1)} `;
+    value.textContent = `${Number(reading.value).toFixed(key === "co" && !hasIndex ? 2 : 1)} `;
     const unit = document.createElement("small");
     unit.textContent = reading.unit || POLLUTANTS[key]?.[1] || "";
     value.append(unit);
+    const meter = document.createElement("div");
+    meter.className = "pollutant-meter";
+    meter.setAttribute("aria-label", hasIndex ? `AQI sub-index ${reading.value} out of 500` : "No comparable AQI sub-index");
+    const meterFill = document.createElement("span");
+    meterFill.style.width = hasIndex ? `${Math.max(0, Math.min(100, Number(reading.value) / 5))}%` : "0%";
+    meter.append(meterFill);
     const status = document.createElement("div");
     status.className = "pollutant-status";
-    const hours = data.coverage?.[key]?.covered_hours_24h;
-    status.textContent = indices[key] != null
-      ? "CPCB-reported pollutant sub-index"
-      : showingAverages
-        ? "Reported average"
-        : "CPCB did not report a recent sub-index";
-    card.append(top, value, status);
+    status.textContent = stale
+      ? `Last reported · ${timeLabel(reading.observed_at || data.coverage?.[key]?.last_update || data.last_update)}`
+      : (indices[key] != null ? "CPCB-reported pollutant sub-index" : "Reported average");
+    card.append(top, value, meter, status);
     container.append(card);
   }
   if (!container.childElementCount) container.innerHTML = '<div class="empty">No pollutant readings are available yet.</div>';
@@ -114,8 +121,24 @@ function paintAqi(data) {
     ? `CPCB monitor · ${formatDistance(stationDistance)} from you · neighborhood air may differ`
     : "CPCB monitoring station · neighborhood air may differ";
   $("aqi").textContent = value ?? "—";
-  $("gauge-value").textContent = value ?? "—";
+  $("hero-number").textContent = value ?? "—";
+  $("gauge-value").textContent = "";
   $("category").textContent = calc.category || "Insufficient data";
+  $("hero-category").textContent = calc.category || "Overall AQI unavailable";
+  const reported = data.latest_observations || {};
+  const driverEntries = Object.entries(calc.sub_indices || {}).length ? Object.entries(calc.sub_indices || {}) : Object.entries(reported).map(([key, item]) => [key, item.value]);
+  const driver = driverEntries.filter(([, score]) => Number.isFinite(Number(score))).sort((a, b) => Number(b[1]) - Number(a[1]))[0];
+  $("hero-driver").textContent = driver
+    ? `${Number.isFinite(value) ? "Dominant pollutant" : "Highest reported sub-index"} · ${POLLUTANTS[driver[0]]?.[0] || driver[0].toUpperCase()} · ${Number(driver[1]).toFixed(0)}`
+    : "Dominant pollutant unavailable";
+  $("hero-time").textContent = data.last_update ? `Last CPCB report · ${timeLabel(data.last_update)}` : "CPCB report time unavailable";
+  const tone = {
+    Good: ["#48875b", "#e7f3e6"], Satisfactory: ["#7c9a39", "#eef4dc"],
+    Moderate: ["#b58524", "#fbf1d8"], Poor: ["#ce6c2b", "#fce8dc"],
+    "Very Poor": ["#a84750", "#f6e2e4"], Severe: ["#82435d", "#f0e0e9"],
+  }[calc.category] || ["#9a8a45", "#f5f0dc"];
+  document.documentElement.style.setProperty("--aqi-accent", tone[0]);
+  document.documentElement.style.setProperty("--aqi-tint", tone[1]);
   const guidance = {
     Good: "Air quality is good. Enjoy your usual outdoor activities.",
     Satisfactory: "Generally acceptable; sensitive people may experience minor breathing discomfort.",
