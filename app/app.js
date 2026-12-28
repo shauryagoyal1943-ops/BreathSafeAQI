@@ -1,4 +1,5 @@
 import { distanceKm, nearestStation, stationCoordinates } from "./location.mjs";
+import "./views.js";
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "breathsee.station_id";
@@ -315,6 +316,8 @@ $("install").addEventListener("click", async () => {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
+window.breathseeSelectStation = selectStation;
+window.breathseeLoad = load;
 load();
 window.setInterval(() => {
   if (selectedStationId) loadStation(selectedStationId);
