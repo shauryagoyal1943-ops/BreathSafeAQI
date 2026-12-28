@@ -1,3 +1,57 @@
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1c352d;background:#eff5ee;font-synthesis:none;font-optical-sizing:auto}*{box-sizing:border-box}body{margin:0;padding:0 0 calc(90px + env(safe-area-inset-bottom));max-width:720px;margin-inline:auto}.topbar{height:66px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;background:#eff5ee}.brand{display:flex;align-items:center;gap:9px;color:#17392e;text-decoration:none;font-weight:750;letter-spacing:-.5px}.brand-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:10px;background:#244e3d;color:#dbf78b;font-size:17px}.top-actions{display:flex;align-items:center;gap:12px}.connection{font-size:11px;color:#718278;display:flex;gap:6px;align-items:center}.connection i{width:7px;height:7px;background:#d3a147;border-radius:50%}.connection.live i{background:#5d9b66}.icon-button{border:0;background:#fff;border-radius:50%;width:37px;height:37px;font-size:21px;color:#355d4c;box-shadow:0 2px 9px #1c352d0c;cursor:pointer}.intro{padding:22px 23px 24px;position:relative;overflow:hidden}.eyebrow{font-size:10px;letter-spacing:1.45px;font-weight:750;color:#809087}.intro h1{font-size:38px;line-height:1.06;letter-spacing:-1.6px;margin:10px 0;color:#183c30}.intro p{font-size:13px;line-height:1.5;color:#78877f;max-width:250px;margin:10px 0 0}.sunmark{position:absolute;right:26px;top:33px;color:#c6dc99;font-size:80px;opacity:.8}.location-row{margin:0 18px 12px;padding:14px 16px;border:1px solid #dce7db;border-radius:16px;background:#f8fbf7;display:flex;align-items:center;justify-content:space-between}.location-row strong{display:block;font-size:14px;margin-top:5px}.text-button{border:0;background:none;color:#41735a;font-weight:700;font-size:12px;cursor:pointer}.text-button span{font-size:16px;margin-left:4px}.picker{margin:0 18px 12px;padding:15px;background:#fff;border-radius:16px;box-shadow:0 8px 25px #244e3d12}.picker label{font-size:12px;font-weight:700}.picker input{display:block;width:100%;margin:9px 0;padding:12px;border:1px solid #dce7db;border-radius:10px;font:inherit}.station-list{max-height:200px;overflow:auto}.station-option{display:block;width:100%;padding:11px 5px;text-align:left;border:0;border-top:1px solid #edf1ed;background:none;color:#244e3d;font:inherit;cursor:pointer}.station-option small{display:block;color:#89958e;margin-top:3px}.aqi-card{position:relative;margin:0 18px;padding:19px 20px 15px;border-radius:23px;background:#244e3d;color:#fff;box-shadow:0 12px 24px #244e3d20;overflow:hidden}.card-head{display:flex;justify-content:space-between;align-items:center}.aqi-card .eyebrow{color:#b5c9bb}.freshness{font-size:10px;color:#c2d4c8}.aqi-main{display:flex;align-items:center;justify-content:space-between;margin:15px 0 9px}.aqi-number{font-size:65px;line-height:1;font-weight:750;letter-spacing:-3px}.category{font-size:17px;font-weight:700;color:#d8f083;margin-top:4px}.gauge{width:105px;height:105px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#d8f083 0 74%,#496c58 74%);position:relative}.gauge:before{content:"";position:absolute;inset:8px;background:#244e3d;border-radius:50%}.gauge-inner{z-index:1;display:grid;gap:3px;text-align:center}.gauge-inner span{font-size:8px;letter-spacing:1.5px;color:#b7cabd}.gauge-inner strong{font-size:22px}.advice{font-size:12px;line-height:1.55;color:#d4e2d8;margin:15px 0}.scale{display:flex;gap:3px;height:5px}.scale span{flex:1;border-radius:9px}.scale span:nth-child(1){background:#65aa70}.scale span:nth-child(2){background:#b8d35e}.scale span:nth-child(3){background:#f1d55e}.scale span:nth-child(4){background:#ed9b4f}.scale span:nth-child(5){background:#da685b}.scale span:nth-child(6){background:#a84c68}.scale-labels{display:flex;justify-content:space-between;color:#bdcec3;font-size:9px;margin-top:5px}.preview{font-size:10px;color:#f4d79a;border-top:1px solid #ffffff25;margin-top:13px;padding-top:10px}.section-heading{display:flex;align-items:end;justify-content:space-between;margin:25px 22px 11px}.section-heading h2{font-size:19px;letter-spacing:-.4px;margin:5px 0 0}.updated{font-size:10px;color:#8a9890}.pollutants{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 18px}.pollutant{padding:14px;border:1px solid #e1e9df;background:#fbfcfa;border-radius:16px;min-height:100px}.pollutant-top{display:flex;justify-content:space-between;color:#87948c;font-size:10px}.pollutant-name{font-size:12px;font-weight:700;color:#2d493c;margin-top:11px}.pollutant-value{font-weight:750;font-size:19px;color:#244e3d;margin-top:5px}.pollutant-value small{font-weight:500;font-size:10px;color:#8a9890}.pollutant-status{font-size:9px;color:#7e8e84;margin-top:3px}.note{display:flex;gap:9px;align-items:start;margin:15px 20px;color:#73847a;font-size:10px;line-height:1.5}.note span{font-size:14px;color:#5b8a6b}.note p{margin:0}.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,720px);padding:10px 24px calc(10px + env(safe-area-inset-bottom));height:72px;background:#fbfcfa;border-top:1px solid #e3eae2;display:flex;justify-content:space-around;z-index:4}.nav-item{background:none;border:0;color:#91a097;font:inherit;font-size:10px;display:grid;justify-items:center;gap:3px;cursor:pointer}.nav-item span{font-size:19px;line-height:1}.nav-item.active{color:#39704e;font-weight:700}dialog{border:0;border-radius:20px;max-width:calc(100% - 36px);padding:22px;color:#244e3d;box-shadow:0 16px 60px #10291e55}dialog::backdrop{background:#10291e70}.dialog-head{display:flex;justify-content:space-between;align-items:center}.dialog-head strong{font-size:17px}dialog p{font-size:13px;line-height:1.55;color:#61746a}.empty{grid-column:1/-1;color:#7d8e83;font-size:12px;padding:20px;text-align:center}.trend-card{margin:0 18px;padding:17px;background:#fff;border-radius:18px;border:1px solid #e1e9df}.trend-card h3{margin:0 0 5px;font-size:14px}.trend-card p{margin:0;color:#849188;font-size:11px}.chart{width:100%;height:150px;margin-top:15px}.chart polyline{fill:none;stroke:#78a86f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart .grid{stroke:#edf1ed;stroke-width:1}.station-card{margin:0 18px 9px;padding:14px;background:#fbfcfa;border:1px solid #e1e9df;border-radius:15px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}.station-card strong{display:block;font-size:13px}.station-card small{display:block;color:#829087;font-size:10px;margin-top:4px}.station-card b{font-size:15px;color:#35664c}@media(min-width:600px){.intro{padding-top:32px}.intro h1{font-size:46px}.aqi-card{padding:24px 26px}.pollutant{min-height:112px}}
 .location-copy{min-width:0;flex:1}.distance{display:block;margin-top:4px;color:#809087;font-size:10px}.location-actions{display:grid;justify-items:end;gap:7px;margin-left:8px}.text-button:disabled{opacity:.55;cursor:wait}.location-row{gap:10px}@media(max-width:420px){.location-row{align-items:flex-start;padding:12px}.location-actions{gap:5px}.location-actions .text-button{font-size:10px}.location-row strong{font-size:12px}.distance{max-width:190px}}
 
+
+/* BreathSee responsive AQI hero refresh */
+:root{--aqi-accent:#9a8a45;--aqi-tint:#f5f0dc}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.topbar{position:relative;z-index:5}
+.intro{padding:16px 18px 18px;display:grid;gap:15px;overflow:visible}
+.intro-copy h1{font-size:clamp(28px,8vw,38px);margin:6px 0}
+.intro-copy p{margin:6px 0 11px;max-width:310px}
+.hero-search{display:inline-flex;align-items:center;gap:7px;border:1px solid #d8e4d7;background:#f9fcf8;border-radius:10px;padding:8px 11px;color:#35664c;font:700 11px inherit;cursor:pointer}
+.hero-reading{border:1px solid color-mix(in srgb,var(--aqi-accent) 26%,white);background:linear-gradient(135deg,#fff 20%,var(--aqi-tint));border-radius:18px;padding:13px 15px;color:#254438;box-shadow:0 8px 20px #244e3d0c}
+.hero-score-line{display:flex;align-items:center;gap:11px}
+.hero-number{font-size:clamp(44px,13vw,62px);line-height:.95;letter-spacing:-3px;font-weight:780;color:var(--aqi-accent)}
+.hero-category{display:inline-flex;align-items:center;border-radius:999px;background:var(--aqi-tint);color:var(--aqi-accent);padding:6px 9px;font-size:11px;font-weight:750}
+.hero-driver{margin-top:6px;color:#355345;font-size:12px;font-weight:700}
+.hero-time{margin-top:4px;color:#819087;font-size:10px}
+.hero-scale{display:flex;gap:3px;height:4px;margin-top:11px}
+.hero-scale span{flex:1;border-radius:8px}
+.hero-scale span:nth-child(1){background:#65aa70}.hero-scale span:nth-child(2){background:#b8d35e}.hero-scale span:nth-child(3){background:#f1d55e}.hero-scale span:nth-child(4){background:#ed9b4f}.hero-scale span:nth-child(5){background:#da685b}.hero-scale span:nth-child(6){background:#a84c68}
+.hero-scale-labels{display:flex;justify-content:space-between;margin-top:4px;color:#87958c;font-size:9px}
+.aqi-card{border:1px solid color-mix(in srgb,var(--aqi-accent) 40%,#244e3d);background:#244e3d}
+.category{color:var(--aqi-accent)}
+.gauge{background:conic-gradient(var(--aqi-accent) 0 72%,#496c58 72%)!important}
+.gauge-status{font-size:0!important}
+.pollutant{position:relative}
+.pollutant[data-pollutant="pm2_5"],.pollutant[data-pollutant="pm10"]{border-color:color-mix(in srgb,var(--aqi-accent) 30%,#e1e9df);background:linear-gradient(145deg,#fff,var(--aqi-tint))}
+.pollutant.is-stale{opacity:.78}
+.pollutant-status{line-height:1.4}
+.pollutant-meter{height:5px;background:#e7ece7;border-radius:9px;overflow:hidden;margin-top:8px}
+.pollutant-meter span{display:block;height:100%;min-width:2px;border-radius:9px;background:var(--aqi-accent);transition:width .25s ease}
+@media(min-width:700px){
+ body{max-width:none;padding:0 0 28px}
+ .topbar{max-width:1120px;height:72px;margin:0 auto;padding:0 28px}
+ main{max-width:1120px;margin:0 auto}
+ .intro{grid-template-columns:minmax(250px,.72fr) minmax(340px,1fr);align-items:center;gap:28px;padding:18px 28px 20px}
+ .intro-copy h1{font-size:clamp(34px,4vw,46px)}
+ .hero-reading{padding:16px 20px}
+ .hero-number{font-size:62px}
+ .location-row{margin-inline:28px}
+ .picker,.aqi-card{margin-inline:28px}
+ .section-heading{margin-inline:32px}
+ .pollutants{margin-inline:28px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .note{margin-inline:30px}
+ .top-nav{position:static;transform:none;width:auto;height:auto;padding:0;margin:0;background:transparent;border:0;display:flex;gap:8px;z-index:auto}
+ .top-nav .nav-item{display:flex;align-items:center;gap:6px;padding:9px 11px;border-radius:10px;font-size:12px}
+ .top-nav .nav-item span{font-size:15px}
+ .top-nav .nav-item.active{background:#e2eddf}
+ body{padding-bottom:24px}
+}
+@media(max-width:699px){
+ .topbar{height:58px;padding-inline:17px}
+ .top-nav{position:fixed}
+ .aqi-card{margin-top:0}
+ .hero-reading{min-width:0}
+}
