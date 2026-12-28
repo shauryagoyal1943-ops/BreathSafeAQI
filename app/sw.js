@@ -1,4 +1,4 @@
-const CACHE = "breathsee-shell-v12";
+const CACHE = "breathsee-shell-v13";
 const BASE = new URL("./", self.registration.scope);
 const ASSETS = ["", "index.html", "styles.css", "app.js", "location.mjs", "manifest.webmanifest", "icon.svg"]
   .map((path) => new URL(path, BASE).toString());
