@@ -231,6 +231,7 @@ function setPanel(view) {
   }
   window.scrollTo({ top: 0, behavior: "instant" });
 }
+window.breathseeSetPanel = setPanel;
 document.getElementById("directory-search").addEventListener("input", renderDirectory);
 document.getElementById("trend-station").addEventListener("change", async (event) => {
   historyCache = null;
