@@ -30,7 +30,18 @@ function apiURL(path) {
 }
 
 function nameFor(station) {
+  const city = String(station.city || "").trim();
+  const state = String(station.state || "").trim();
+  let label = String(station.station || "").trim();
+  if (city) {
+    const escapedCity = city.replace(/[.*+?^${}()|[\]\\]/g, "\\function nameFor(station) {
   return [station.station, station.city, station.state].filter(Boolean).join(" · ");
+}");
+    label = label.replace(new RegExp("[,\\s]+" + escapedCity + "(?=\\s*(?:[-–—]|$))", "i"), "").trim();
+  }
+  label = label.replace(/\\s*[-–—]\\s*(?:CPCB|DPCC|IITM)\\s*$/i, "").trim();
+  const places = [...new Map([city, state].filter(Boolean).map((place) => [place.toLocaleLowerCase(), place])).values()];
+  return [label, ...places].filter(Boolean).join(" · ");
 }
 
 function formatDistance(km) {
@@ -113,11 +124,14 @@ function paintAqi(data) {
   };
   const hasAqi = Number.isFinite(value);
   const subIndexCount = Object.keys(calc.sub_indices || {}).length;
+  const latestCount = Object.keys(data.latest_observations || {}).length;
   $("advice").textContent = guidance[calc.category] || (hasAqi
     ? "AQI is calculated from eligible pollutant averages."
-    : subIndexCount > 0
-      ? "Pollutant sub-indices are available, but the overall Indian AQI needs at least three eligible pollutants, including PM₁₀ or PM₂.₅."
-      : "Waiting for three current CPCB pollutant sub-indices, including PM₁₀ or PM₂.₅.");
+    : latestCount > 0
+      ? "Recent pollutant sub-index readings are listed below, but there isn't enough 24-hour coverage for an overall AQI. At least 16 hourly readings for three eligible pollutants, including PM₁₀ or PM₂.₅, are needed."
+      : subIndexCount > 0
+        ? "Pollutant sub-indices are available, but the overall Indian AQI needs at least three eligible pollutants, including PM₁₀ or PM₂.₅."
+        : "Waiting for recent CPCB pollutant readings.");
   $("freshness").textContent = data.stale ? "CPCB data may be delayed" : "CPCB data recent";
   $("updated").textContent = data.last_update
     ? `Station updated ${new Date(data.last_update).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`
